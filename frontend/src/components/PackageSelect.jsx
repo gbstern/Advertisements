@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Card, CardContent, Typography, Grid, Button } from "@mui/material";
 import { fetchPackages } from "../api/packageService";
 import { useNavigate, useLocation } from "react-router-dom";
-import mockPackages from "../test/mockPackages";
+// import mockPackages from "../test/mockPackages";
 
 export default function PackageSelect() {
     const [packages, setPackages] = useState([]);
@@ -11,8 +11,8 @@ export default function PackageSelect() {
     const area = location.state?.area;
 
     useEffect(() => {
-        // fetchPackages().then(setPackages);
-        setPackages(mockPackages);
+        fetchPackages().then(setPackages);
+        // setPackages(mockPackages);
     }, []);
 
     const handleChoose = (pkgId) => {

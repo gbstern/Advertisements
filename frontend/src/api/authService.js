@@ -1,43 +1,34 @@
-import React, { createContext, useContext, useState } from "react";
+export const authService = {
+    user: null,
 
-const AuthContext = createContext();
-
-export function AuthProvider({ children }) {
-    const [user, setUser] = useState(null);
-
-    // דוגמה. במערכת אמיתית יש לשמור טוקן ולשלוח אותו לשרת
-    const login = async (email, password) => {
-        const res = await fetch(`/api/customers/exists/${email}`);
+    async login(email, password) {
+        const res = await fetch(`http://localhost:8080/api/users/exists/${email}`);
         const exists = await res.json();
         if (exists) {
-            setUser({ email });
+            this.user = { email }; // שמירה במצב של השירות
             return true;
         }
         return false;
-    };
+    },
 
-    const register = async (email, password, name) => {
-        const res = await fetch("/api/customers", {
+    async register(email, password, name) {
+        const res = await fetch("http://localhost:8080/api/users", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password, name }),
         });
         if (res.ok) {
-            setUser({ email });
+            this.user = { email }; // שמירה במצב של השירות
             return true;
         }
         return false;
-    };
+    },
 
-    const logout = () => setUser(null);
+    logout() {
+        this.user = null; // ניתוק המשתמש
+    },
 
-    return (
-        <AuthContext.Provider value={{ user, login, register, logout }}>
-            {children}
-        </AuthContext.Provider>
-    );
-}
-
-export function useAuth() {
-    return useContext(AuthContext);
-}
+    getUser() {
+        return this.user; // החזרת מצב המשתמש
+    }
+};

@@ -22,17 +22,24 @@ public class AdvertismentService {
         return advertismentRepository.findByAreaNumberAndActive(areaNumber, true);
     }
 
-    public String showAdvertisment(int areaNumber) {
+    public Advertisment showAdvertisment(int areaNumber) {
         Optional<Advertisment> adOpt = getActiveAdForArea(areaNumber);
-        if (adOpt.isEmpty()) return "";
+        if (adOpt.isEmpty())
+            return null;
 
         Advertisment advertisment = adOpt.get();
         LocalDateTime now = LocalDateTime.now();
 
-        if (advertisment.getCreatedAt().plusDays(advertisment.getType().getDays()).isBefore(now.toLocalDate())) {
+        if (advertisment.getCreatedAt().plusDays(advertisment.getType().getDays()).isBefore(now)) {
             advertisment.setActive(false);
             advertismentRepository.save(advertisment);
-            return "";
+            return null;
+        }
+
+        if (advertisment.getEntries() >= advertisment.getType().getEntries()) {
+            advertisment.setActive(false);
+            advertismentRepository.save(advertisment);
+            return null;
         }
 
         // בדיקת כמות הכניסות
@@ -40,6 +47,6 @@ public class AdvertismentService {
         advertisment.setEntries(advertisment.getEntries() + 1);
         advertismentRepository.save(advertisment);
 
-        return advertisment.getUser().getEmail();
+        return advertisment;
     }
 }

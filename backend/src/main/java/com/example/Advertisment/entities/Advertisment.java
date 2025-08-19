@@ -1,6 +1,7 @@
 package com.example.Advertisment.entities;
 
-import java.time.LocalDate;
+// import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -24,7 +25,7 @@ public class Advertisment {
     private Long id;
 
     @CreationTimestamp
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
 
     @ManyToOne
     @JoinColumn(name = "user_email", nullable = false)
@@ -37,5 +38,6 @@ public class Advertisment {
     private int entries = 0;
     private int areaNumber;
     private String img;
+    private String text;
     private boolean active = true;
 }

@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { TextField, Button, Typography, Box } from "@mui/material";
-import { useAuth } from "../api/authService";
+import { authService } from "../api/authService"; // ייבוא השירות
 import { useNavigate, useLocation } from "react-router-dom";
 
 export default function Register() {
-    const { register } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [name, setName] = useState("");
@@ -15,11 +14,15 @@ export default function Register() {
 
     const handleRegister = async () => {
         if (!email || !password || !name) return;
-        const success = await register(email, password, name);
-        if (success) {
-            navigate("/package", { state: { area } });
-        } else {
-            setError("ההרשמה נכשלה");
+        try {
+            const success = await authService.register(email, password, name); // ודא שהשירות מחזיר ערך נכון
+            if (success) {
+                navigate("/package", { state: { area } });
+            } else {
+                setError("ההרשמה נכשלה");
+            }
+        } catch (err) {
+            setError("שגיאה במהלך ההרשמה: " + err.message); // טיפול בשגיאות
         }
     };
 

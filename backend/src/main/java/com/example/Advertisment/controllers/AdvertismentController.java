@@ -19,7 +19,7 @@ public class AdvertismentController {
     }
 
     @GetMapping("/show/{areaNumber}")
-    public String showAdvertisment(@PathVariable int areaNumber) {
+    public Advertisment showAdvertisment(@PathVariable int areaNumber) {
         return advertismentService.showAdvertisment(areaNumber);
     }
 }

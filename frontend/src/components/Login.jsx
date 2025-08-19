@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { TextField, Button, Typography, Box } from "@mui/material";
-import { useAuth } from "../api/authService";
+import { authService } from "../api/authService"; // ייבוא השירות
 import { useNavigate, useLocation } from "react-router-dom";
 
 export default function Login() {
-    const { login } = useAuth();
+    // const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -14,10 +14,14 @@ export default function Login() {
 
     const handleLogin = async () => {
         if (!email || !password) return;
-        const success = await login(email, password);
+        console.log(email, password);
+        const success = await authService.login(email, password); // קריאה לשירות
+        console.log("success: ", success);
         if (success) {
+            console.log("success: ", success);
             navigate("/package", { state: { area } });
         } else {
+            console.log("error משתמש לא נמצא");
             setError("משתמש לא נמצא");
         }
     };

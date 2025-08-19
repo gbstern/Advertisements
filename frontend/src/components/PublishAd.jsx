@@ -1,14 +1,13 @@
 import React, { useState } from "react";
 import { TextField, Button, Typography, Box } from "@mui/material";
-import { useAuth } from "../api/authService";
+import { authService } from "../api/authService"; // ייבוא השירות
 import { publishAd } from "../api/advertismentService";
 import { useNavigate, useLocation } from "react-router-dom";
-import { mockAds } from "../test/mockData";
 
 export default function PublishAd() {
-    const { user } = useAuth();
+    const [user, setUser] = useState(null); // ניהול מצב המשתמש
     const [image, setImage] = useState(null);
-    const [ads, setAds] = useState(mockAds); // מצב חדש לאחסון פרסומות
+    const [ads, setAds] = useState([]); // מצב חדש לאחסון פרסומות
     const [adText, setAdText] = useState("");
     const [imagePreview, setImagePreview] = useState(null);
     const [success, setSuccess] = useState(false);
@@ -16,6 +15,16 @@ export default function PublishAd() {
     const location = useLocation();
     const area = location.state?.area;
     const packageId = location.state?.packageId;
+
+    // בדוק אם המשתמש מחובר
+    React.useEffect(() => {
+        const fetchUser = async () => {
+            const currentUser = authService.getUser(); // פונקציה לבדוק אם המשתמש מחובר
+            console.log("Current User:", currentUser); // לוג כאן
+            setUser(currentUser);
+        };
+        fetchUser();
+    }, []);
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -28,31 +37,42 @@ export default function PublishAd() {
 
     const handlePublish = async () => {
         if (!image) return;
-        const ad = {
-            // customerEmail: user.email,
-            packageId,
+        const imagePath = `/uploads/${image.name}`; // נתיב מקומי
+
+        const adData = {
+            user: {
+                email: user.email,
+            },
+            type: {
+                id: packageId, // או מה שה-ID של הסוג שלך
+            },
             areaNumber: area,
-            image,
-            // daysToShow: Number(daysToShow),
+            img: imagePath,
+            text: adText,
+            active: true,
         };
-        // await publishAd(ad);
-        setAds(prevAds => {
-            const newAds = [...prevAds];
-            const emptyIndex = newAds.findIndex(ad => ad === null); // חפש מקום פנוי
-            if (emptyIndex !== -1) {
-                newAds[emptyIndex] = ad; // הוסף את הפרסומת במקום הפנוי
-            } else {
-                newAds.push(ad); // אם אין מקום פנוי, הוסף בסוף
-            }
-            return newAds;
-        });
-        setSuccess(true);
-        setTimeout(() => navigate("/"), 2000);
+
+        console.log("Ad Data:", adData); // לוג כאן
+
+        try {
+            console.log("try publishAd(adData");
+            const response = await publishAd(adData);
+            console.log("Response Status:", response.status); // לוג כאן
+            setAds(prevAds => {
+                const newAds = [...prevAds, { customerEmail: user.email, packageId, areaNumber: area, image }];
+                return newAds;
+            });
+            setSuccess(true);
+            setTimeout(() => navigate("/"), 2000);
+        } catch (error) {
+            console.error("Error publishing ad:", error);
+        }
     };
 
     return (
         <Box sx={{ maxWidth: 400, mx: "auto", mt: 4 }}>
             <Typography variant="h5" align="center">יצירת פרסומת</Typography>
+            {success && <Typography color="success.main" align="center" sx={{ mt: 2 }}>הפרסומת פורסמה בהצלחה!</Typography>}
             <TextField
                 fullWidth
                 margin="normal"
@@ -81,7 +101,6 @@ export default function PublishAd() {
             )}
 
             <Button fullWidth variant="contained" sx={{ mt: 2 }} onClick={handlePublish}>פרסם</Button>
-            {success && <Typography color="success.main" align="center" sx={{ mt: 2 }}>הפרסומת פורסמה בהצלחה!</Typography>}
         </Box>
     );
 }
