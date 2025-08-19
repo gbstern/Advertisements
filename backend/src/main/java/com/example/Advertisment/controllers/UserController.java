@@ -2,7 +2,6 @@ package com.example.Advertisment.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import com.example.Advertisment.entities.User;
 import com.example.Advertisment.services.UserService;
 

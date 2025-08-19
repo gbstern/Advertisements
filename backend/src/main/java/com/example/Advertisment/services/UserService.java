@@ -1,10 +1,7 @@
 package com.example.Advertisment.services;
 
-// import com.example.Advertisment.entity.User;
-// import com.example.Advertisment.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.example.Advertisment.entities.User;
 import com.example.Advertisment.repositories.UserRepository;
 

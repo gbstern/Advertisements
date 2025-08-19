@@ -1,9 +1,6 @@
 package com.example.Advertisment.services;
 
 import java.util.List;
-
-// import com.example.Advertisment.entity.Package;
-// import com.example.Advertisment.repository.PackageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
